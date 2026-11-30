@@ -1,0 +1,6 @@
+{
+  "name": "Khuwa Bakery",
+  "description": "Traditional Taste. A Modern Experience. Artisanal khuwa cakes, milk-based desserts, and custom celebration cakes in Kathmandu, Nepal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

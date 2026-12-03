@@ -177,12 +177,16 @@ export const gallery = pgTable(
 export const businessSettings = pgTable('business_settings', {
   id: serial('id').primaryKey(),
   businessName: text('business_name').default('Khuwa Bakery').notNull(),
-  tagline: text('tagline').default('Traditional Taste. A Modern Experience.').notNull(),
-  heroHeading: text('hero_heading').default('A Taste of Tradition, Made to Celebrate.').notNull(),
-  heroSubheading: text('hero_subheading')
-    .default("Discover the rich, irresistible taste of Khuwa Bakery's signature creations.")
+  tagline: text('tagline').default('A Taste of Tradition, Made for Every Celebration.').notNull(),
+  heroHeading: text('hero_heading')
+    .default('A Taste of Tradition, Made for Every Celebration.')
     .notNull(),
-  address: text('address').default('Kathmandu, Nepal').notNull(),
+  heroSubheading: text('hero_subheading')
+    .default(
+      'Khuwa Bakery brings people together through a distinctive Khuwa Cake made without added sugar, offering a different dessert experience for modern celebrations and everyday moments.'
+    )
+    .notNull(),
+  address: text('address').default('Prayag Marg, Kathmandu, Nepal').notNull(),
   latitude: text('latitude').default('27.687795').notNull(),
   longitude: text('longitude').default('85.3416098').notNull(),
   phone: text('phone').default('9767671700').notNull(),
@@ -198,9 +202,9 @@ export const businessSettings = pgTable('business_settings', {
     .notNull(),
   googleRating: text('google_rating').default('4.2').notNull(),
   googleReviewCount: integer('google_review_count').default(30).notNull(),
-  logoUrl: text('logo_url').default('').notNull(),
+  logoUrl: text('logo_url').default('/assets/khuwa/logo-khuwa.png').notNull(),
   egglessConfirmed: boolean('eggless_confirmed').default(false).notNull(),
-  sugarFreeConfirmed: boolean('sugar_free_confirmed').default(false).notNull(),
+  sugarFreeConfirmed: boolean('sugar_free_confirmed').default(true).notNull(),
   customCakesConfirmed: boolean('custom_cakes_confirmed').default(true).notNull(),
   occasionOrdersConfirmed: boolean('occasion_orders_confirmed').default(true).notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),

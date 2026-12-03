@@ -20,6 +20,7 @@ export function Navbar() {
   }, []);
 
   const brandName = settings?.businessName || 'Khuwa Bakery';
+  const logoSrc = settings?.logoUrl || '/assets/khuwa/logo-khuwa.png';
 
   const navItems = [
     { to: '/', label: 'Home' },
@@ -38,12 +39,17 @@ export function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line brand wordmark */}
+        {/* Zone 1: Single-line brand lockup with official emblem */}
         <Link
           to="/"
-          className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#30221D] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9824C] rounded"
+          className="inline-flex items-center gap-2.5 font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#30221D] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9824C] rounded"
         >
-          {brandName}
+          <img
+            src={logoSrc}
+            alt="Khuwa Bakery logo"
+            className="w-9 h-9 object-contain shrink-0"
+          />
+          <span>{brandName}</span>
         </Link>
 
         {/* Zone 2: 5 concise single-line navigation links */}

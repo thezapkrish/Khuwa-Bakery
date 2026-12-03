@@ -1,20 +1,38 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Check, CheckCircle2, Copy, ExternalLink, Mail, MessageCircle, Phone } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Check, CheckCircle2, Copy, ExternalLink, Mail, MessageCircle, Phone, SlidersHorizontal } from 'lucide-react';
 import { useStorefront } from '../contexts/StorefrontContext';
-import { buildWhatsAppOrderUrl, formatDisplayWhatsApp, formatNprPrice } from '../utils/format';
+import {
+  buildWhatsAppOrderUrl,
+  calculateCustomPoundPrice,
+  formatDisplayWhatsApp,
+  formatNprPrice,
+  formatPoundLabel,
+  parsePoundSize,
+} from '../utils/format';
 import { PageMeta } from '../components/PageMeta';
 import { SafeImage } from '../components/SafeImage';
 
+const CUSTOM_WEIGHT_SENTINEL = '__custom_weight__';
+
 export function OrderPage() {
   const { products, settings, orderDraft, setOrderDraft } = useStorefront();
+  const [searchParams] = useSearchParams();
+  const occasionParam = searchParams.get('occasion') || '';
 
   const [selectedProductId, setSelectedProductId] = useState<number>(
     orderDraft?.productId || products[0]?.id || 0
   );
   const [selectedSize, setSelectedSize] = useState<string>(orderDraft?.selectedSize || '');
+  const [customPounds, setCustomPounds] = useState<number>(() => {
+    const parsed = orderDraft?.selectedSize ? parsePoundSize(orderDraft.selectedSize) : null;
+    return parsed || 3;
+  });
+  const [useCustomWeight, setUseCustomWeight] = useState<boolean>(false);
   const [quantity, setQuantity] = useState<number>(orderDraft?.quantity || 1);
-  const [customization, setCustomization] = useState<string>(orderDraft?.customization || '');
+  const [customization, setCustomization] = useState<string>(
+    orderDraft?.customization || (occasionParam ? `Occasion: ${occasionParam}` : '')
+  );
   const [fulfillmentMethod, setFulfillmentMethod] = useState<'Pickup' | 'Delivery'>('Pickup');
   const [preferredDate, setPreferredDate] = useState<string>(() => {
     const tomorrow = new Date(Date.now() + 86400000);
@@ -45,6 +63,15 @@ export function OrderPage() {
       setSelectedSize(orderDraft.selectedSize);
       setQuantity(orderDraft.quantity);
       setCustomization(orderDraft.customization);
+      const targetProd = products.find((p) => p.id === orderDraft.productId);
+      const matchesVariant = targetProd?.variants?.some((v) => v.size === orderDraft.selectedSize);
+      const parsedPounds = parsePoundSize(orderDraft.selectedSize);
+      if (!matchesVariant && parsedPounds) {
+        setUseCustomWeight(true);
+        setCustomPounds(parsedPounds);
+      } else {
+        setUseCustomWeight(false);
+      }
     } else if (!selectedProductId && products.length > 0) {
       setSelectedProductId(products[0].id);
       setSelectedSize(products[0].variants?.[0]?.size || 'Standard');
@@ -53,10 +80,17 @@ export function OrderPage() {
 
   const activeProduct = products.find((p) => p.id === selectedProductId) || products[0];
   const variants = activeProduct?.variants || [];
-  const effectiveSize =
-    variants.find((v) => v.size === selectedSize)?.size || variants[0]?.size || 'Standard';
+  const isCakeProduct = activeProduct
+    ? !/pastry|ball/i.test(activeProduct.slug) && !/pastry|ball/i.test(activeProduct.name)
+    : false;
+  const effectiveSize = useCustomWeight && isCakeProduct
+    ? formatPoundLabel(customPounds)
+    : variants.find((v) => v.size === selectedSize)?.size || variants[0]?.size || 'Standard';
   const activeVariant = variants.find((v) => v.size === effectiveSize);
-  const rawUnitPrice = activeVariant?.price ?? activeProduct?.basePrice ?? null;
+  const rawUnitPrice =
+    useCustomWeight && isCakeProduct
+      ? calculateCustomPoundPrice(customPounds).toFixed(2)
+      : activeVariant?.price ?? activeProduct?.basePrice ?? null;
   const formattedTotal =
     rawUnitPrice && Number(rawUnitPrice) > 0
       ? formatNprPrice(Number(rawUnitPrice) * quantity)
@@ -65,6 +99,7 @@ export function OrderPage() {
   const handleProductChange = (newId: number) => {
     setSelectedProductId(newId);
     const prod = products.find((p) => p.id === newId);
+    setUseCustomWeight(false);
     setSelectedSize(prod?.variants?.[0]?.size || 'Standard');
   };
 
@@ -268,8 +303,15 @@ export function OrderPage() {
                 {variants.length > 0 ? (
                   <select
                     id="order-size"
-                    value={effectiveSize}
-                    onChange={(e) => setSelectedSize(e.target.value)}
+                    value={useCustomWeight && isCakeProduct ? CUSTOM_WEIGHT_SENTINEL : effectiveSize}
+                    onChange={(e) => {
+                      if (e.target.value === CUSTOM_WEIGHT_SENTINEL) {
+                        setUseCustomWeight(true);
+                      } else {
+                        setUseCustomWeight(false);
+                        setSelectedSize(e.target.value);
+                      }
+                    }}
                     className="w-full rounded-xl border border-[#70452F]/20 bg-[#FFFDF8] px-4 py-3 text-sm text-[#30221D] focus:outline-none focus:ring-2 focus:ring-[#B9824C]"
                   >
                     {variants.map((v) => (
@@ -278,6 +320,11 @@ export function OrderPage() {
                         {v.price && Number(v.price) > 0 ? ` (${formatNprPrice(v.price)})` : ''}
                       </option>
                     ))}
+                    {isCakeProduct && (
+                      <option value={CUSTOM_WEIGHT_SENTINEL}>
+                        Custom Weight (0.5 – 5 Pound)
+                      </option>
+                    )}
                   </select>
                 ) : (
                   <input
@@ -307,6 +354,47 @@ export function OrderPage() {
                   className="w-full rounded-xl border border-[#70452F]/20 bg-[#FFFDF8] px-4 py-3 text-sm text-[#30221D] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#B9824C]"
                 />
               </div>
+
+              {isCakeProduct && useCustomWeight && (
+                <div className="sm:col-span-2 rounded-2xl bg-[#F7F0E6]/85 border border-[#DCC6A4]/70 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#70452F]">
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      Custom Pound Weight (Up to 5 lb)
+                    </span>
+                    <span className="font-semibold text-[#30221D] tabular-nums">
+                      {formatPoundLabel(customPounds)} ·{' '}
+                      {formatNprPrice(calculateCustomPoundPrice(customPounds))}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[0.5, 1, 2, 3, 4, 5].map((w) => (
+                      <button
+                        key={w}
+                        type="button"
+                        onClick={() => setCustomPounds(w)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors tabular-nums ${
+                          customPounds === w
+                            ? 'bg-[#70452F] text-[#FFFDF8] border-[#70452F]'
+                            : 'bg-[#FFFDF8] text-[#30221D] border-[#70452F]/20 hover:bg-[#EFE3D0]'
+                        }`}
+                      >
+                        {w} lb
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="range"
+                    aria-label="Custom cake weight up to 5 pounds"
+                    min={0.5}
+                    max={5}
+                    step={0.5}
+                    value={customPounds}
+                    onChange={(e) => setCustomPounds(Number(e.target.value))}
+                    className="w-full accent-[#70452F] cursor-pointer"
+                  />
+                </div>
+              )}
 
               <div className="sm:col-span-2">
                 <label

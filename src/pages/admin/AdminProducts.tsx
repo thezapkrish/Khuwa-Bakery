@@ -354,14 +354,13 @@ export function AdminProducts() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[#30221D]/75 mb-1">
-                    Product Image URL or Upload *
+                    Product Image URL or Upload (optional)
                   </label>
                   <div className="flex gap-2">
                     <input
-                      required
                       value={imageUrl}
                       onChange={(e) => setImageUrl(e.target.value)}
-                      placeholder="/src/assets/images/..."
+                      placeholder="/assets/khuwa/... or upload later"
                       className="flex-1 rounded-xl border border-[#70452F]/20 px-3 py-2 text-sm min-w-0"
                     />
                     <label className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#70452F]/25 text-xs font-semibold cursor-pointer hover:bg-[#F7F0E6] shrink-0">

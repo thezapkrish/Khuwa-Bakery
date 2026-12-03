@@ -311,6 +311,15 @@ app.post('/api/orders', async (req, res) => {
           const matchedVariant = variantRows.find((v) => v.size === selectedSize);
           if (matchedVariant && matchedVariant.price !== null) {
             unitPrice = matchedVariant.price;
+          } else {
+            const isCake = !/pastry|ball/i.test(prodRows[0].slug) && !/pastry|ball/i.test(prodRows[0].name);
+            const poundMatch = selectedSize.match(/^([0-9]+(?:\.[0-9]+)?)\s*Pound/i);
+            if (isCake && poundMatch) {
+              const pounds = Math.round(Number(poundMatch[1]) * 2) / 2;
+              if (Number.isFinite(pounds) && pounds >= 0.5 && pounds <= 5) {
+                unitPrice = (pounds <= 0.5 ? 450 : Math.round(pounds * 800)).toFixed(2);
+              }
+            }
           }
         }
       }
@@ -740,8 +749,8 @@ app.post('/api/admin/products', requireAuth, requireAdmin, async (req, res) => {
       galleryImages = [],
     } = req.body || {};
 
-    if (!name || !description || !imageUrl) {
-      return res.status(400).json({ error: 'Name, description, and image are required.' });
+    if (!name || !description) {
+      return res.status(400).json({ error: 'Name and description are required.' });
     }
 
     const cleanSlug = slugify(slug || name);
@@ -761,7 +770,7 @@ app.post('/api/admin/products', requireAuth, requireAdmin, async (req, res) => {
         description: String(description).trim(),
         categoryId: categoryId ? Number(categoryId) : null,
         basePrice: sanitizeOptionalNumber(basePrice),
-        imageUrl: String(imageUrl).trim(),
+        imageUrl: String(imageUrl || '').trim(),
         availability: ['available', 'inquiry', 'unavailable'].includes(availability)
           ? availability
           : 'inquiry',

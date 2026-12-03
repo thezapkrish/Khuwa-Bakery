@@ -6,7 +6,8 @@ export function Footer() {
   const { settings } = useStorefront();
 
   const businessName = settings?.businessName || 'Khuwa Bakery';
-  const tagline = settings?.tagline || 'Traditional Taste. A Modern Experience.';
+  const tagline = settings?.tagline || 'A Taste of Tradition, Made for Every Celebration.';
+  const logoSrc = settings?.logoUrl || '/assets/khuwa/logo-khuwa.png';
   const address = settings?.address || 'Kathmandu, Nepal';
   const phone = settings?.phone || '9767671700';
   const email = settings?.email || 'thezapkrish@gmail.com';
@@ -20,12 +21,17 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-3">
-            <Link to="/" className="font-display text-2xl font-semibold text-[#30221D]">
-              {businessName}
+            <Link to="/" className="inline-flex items-center gap-3 font-display text-2xl font-semibold text-[#30221D]">
+              <img
+                src={logoSrc}
+                alt="Khuwa Bakery logo"
+                className="w-11 h-11 object-contain shrink-0"
+              />
+              <span>{businessName}</span>
             </Link>
             <p className="font-editorial italic text-lg text-[#70452F]">{tagline}</p>
             <p className="text-sm text-[#30221D]/75 leading-relaxed max-w-xs">
-              Not Just Another Cake. Experience the richness of slow-reduced khuwa in Kathmandu.
+              Distinctive Khuwa Cakes made without added sugar—crafted for modern celebrations and everyday moments in Kathmandu.
             </p>
             <div className="pt-1 flex items-center gap-2 text-xs text-[#70452F] font-medium tabular-nums">
               <Star className="w-3.5 h-3.5 fill-[#B9824C] text-[#B9824C]" />

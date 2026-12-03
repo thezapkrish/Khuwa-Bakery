@@ -11,7 +11,6 @@ import {
   MessageSquareQuote,
   Package,
   Settings,
-  ShieldCheck,
   ShoppingBag,
   Users,
 } from 'lucide-react';
@@ -115,9 +114,11 @@ export function AdminLayout() {
         />
         <div className="glass-card max-w-md w-full p-8 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-[#70452F]/10 text-[#70452F] mx-auto flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
+            <img
+              src="/assets/khuwa/logo-khuwa.png"
+              alt="Khuwa Bakery logo"
+              className="w-16 h-16 mx-auto object-contain"
+            />
             <h1 className="font-display text-3xl font-semibold text-[#30221D]">
               Khuwa Bakery Admin
             </h1>
@@ -321,8 +322,13 @@ export function AdminLayout() {
           {/* Sidebar */}
           <aside className="lg:col-span-3 xl:col-span-2 glass-card p-4 sm:p-5 space-y-6 lg:sticky lg:top-6">
             <div className="px-2">
-              <Link to="/" className="font-display text-xl font-semibold text-[#30221D]">
-                Khuwa Bakery
+              <Link to="/" className="inline-flex items-center gap-2 font-display text-xl font-semibold text-[#30221D]">
+                <img
+                  src="/assets/khuwa/logo-khuwa.png"
+                  alt=""
+                  className="w-7 h-7 object-contain shrink-0"
+                />
+                <span>Khuwa Bakery</span>
               </Link>
               <p className="text-xs text-[#70452F] mt-0.5 truncate">
                 {dbUser?.email || firebaseUser?.email}

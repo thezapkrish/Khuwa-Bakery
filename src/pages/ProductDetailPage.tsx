@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { Product } from '../types';
 import { useStorefront } from '../contexts/StorefrontContext';
-import { formatAvailabilityLabel, formatNprPrice } from '../utils/format';
+import {
+  calculateCustomPoundPrice,
+  formatAvailabilityLabel,
+  formatNprPrice,
+  formatPoundLabel,
+  parsePoundSize,
+} from '../utils/format';
 import { SafeImage } from '../components/SafeImage';
 import { ProductCard } from '../components/ProductCard';
 import { PageMeta } from '../components/PageMeta';
@@ -20,6 +26,8 @@ export function ProductDetailPage() {
 
   const [activeImage, setActiveImage] = useState<string>('');
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [useCustomWeight, setUseCustomWeight] = useState<boolean>(false);
+  const [customPounds, setCustomPounds] = useState<number>(3);
   const [quantity, setQuantity] = useState<number>(1);
   const [customization, setCustomization] = useState<string>('');
 
@@ -37,7 +45,11 @@ export function ProductDetailPage() {
         setProduct(p);
         setRelated(data.related || []);
         setActiveImage(p.imageUrl);
-        setSelectedSize(p.variants?.[0]?.size || 'Standard');
+        const defaultSize = p.variants?.[0]?.size || 'Standard';
+        setSelectedSize(defaultSize);
+        const parsed = parsePoundSize(defaultSize);
+        if (parsed) setCustomPounds(parsed);
+        setUseCustomWeight(false);
         setQuantity(1);
         setCustomization('');
       } catch (err: any) {
@@ -82,11 +94,17 @@ export function ProductDetailPage() {
 
   const galleryList = [
     product.imageUrl,
-    ...(product.images || []).map((i) => i.imageUrl).filter((url) => url !== product.imageUrl),
-  ];
+    ...(product.images || []).map((i) => i.imageUrl).filter((url) => url && url !== product.imageUrl),
+  ].filter(Boolean);
 
+  const isCakeProduct = !/pastry|ball/i.test(product.slug) && !/pastry|ball/i.test(product.name);
   const activeVariant = product.variants?.find((v) => v.size === selectedSize);
-  const rawPrice = activeVariant?.price ?? product.basePrice;
+  const rawPrice = useCustomWeight
+    ? calculateCustomPoundPrice(customPounds).toFixed(2)
+    : activeVariant?.price ?? product.basePrice;
+  const effectiveSelectedSize = useCustomWeight
+    ? formatPoundLabel(customPounds)
+    : selectedSize || 'Standard';
   const unitPriceFormatted = formatNprPrice(rawPrice);
   const totalPriceFormatted =
     rawPrice && Number(rawPrice) > 0 ? formatNprPrice(Number(rawPrice) * quantity) : null;
@@ -95,7 +113,7 @@ export function ProductDetailPage() {
     setOrderDraft({
       productId: product.id,
       productName: product.name,
-      selectedSize: selectedSize || 'Standard',
+      selectedSize: effectiveSelectedSize,
       quantity,
       customization,
       unitPrice: rawPrice,
@@ -210,18 +228,21 @@ export function ProductDetailPage() {
           </div>
 
           {/* Size Variants */}
-          {product.variants && product.variants.length > 0 && (
+          {(product.variants && product.variants.length > 0) || isCakeProduct ? (
             <div>
               <p className="text-sm font-semibold text-[#30221D] mb-2.5">Select Size</p>
               <div className="flex flex-wrap gap-2.5">
                 {product.variants.map((v) => {
                   const vPrice = formatNprPrice(v.price);
-                  const active = selectedSize === v.size;
+                  const active = !useCustomWeight && selectedSize === v.size;
                   return (
                     <button
                       key={v.id}
                       type="button"
-                      onClick={() => setSelectedSize(v.size)}
+                      onClick={() => {
+                        setUseCustomWeight(false);
+                        setSelectedSize(v.size);
+                      }}
                       className={`px-4 py-2.5 rounded-xl text-sm font-medium border transition-colors ${
                         active
                           ? 'bg-[#70452F] text-[#FFFDF8] border-[#70452F]'
@@ -233,9 +254,64 @@ export function ProductDetailPage() {
                     </button>
                   );
                 })}
+
+                {isCakeProduct && (
+                  <button
+                    type="button"
+                    onClick={() => setUseCustomWeight(true)}
+                    className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium border transition-colors ${
+                      useCustomWeight
+                        ? 'bg-[#70452F] text-[#FFFDF8] border-[#70452F]'
+                        : 'bg-[#FFFDF8]/80 text-[#30221D] border-[#70452F]/20 hover:bg-[#F7F0E6]'
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Custom Weight (Up to 5 lb)</span>
+                  </button>
+                )}
               </div>
+
+              {isCakeProduct && useCustomWeight && (
+                <div className="mt-4 rounded-2xl bg-[#F7F0E6]/85 border border-[#DCC6A4]/70 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[#70452F]">
+                      Choose Custom Pound (0.5 lb – 5 lb)
+                    </span>
+                    <span className="font-semibold text-[#30221D] tabular-nums">
+                      {formatPoundLabel(customPounds)} ·{' '}
+                      {formatNprPrice(calculateCustomPoundPrice(customPounds))}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[0.5, 1, 2, 3, 4, 5].map((w) => (
+                      <button
+                        key={w}
+                        type="button"
+                        onClick={() => setCustomPounds(w)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors tabular-nums ${
+                          customPounds === w
+                            ? 'bg-[#70452F] text-[#FFFDF8] border-[#70452F]'
+                            : 'bg-[#FFFDF8] text-[#30221D] border-[#70452F]/20 hover:bg-[#EFE3D0]'
+                        }`}
+                      >
+                        {w} lb
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="range"
+                    aria-label="Custom cake weight in pounds"
+                    min={0.5}
+                    max={5}
+                    step={0.5}
+                    value={customPounds}
+                    onChange={(e) => setCustomPounds(Number(e.target.value))}
+                    className="w-full accent-[#70452F] cursor-pointer"
+                  />
+                </div>
+              )}
             </div>
-          )}
+          ) : null}
 
           {/* Quantity */}
           <div className="flex items-center justify-between gap-4">

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { CakeSlice } from 'lucide-react';
 
 interface SafeImageProps {
   src: string;
@@ -23,11 +22,19 @@ export function SafeImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#F7F0E6] via-[#EFE3D0] to-[#DCC6A4]/60 text-[#70452F] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#F7F0E6] via-[#EFE3D0] to-[#DCC6A4]/55 text-[#70452F] p-6 text-center ${className}`}
       >
-        <CakeSlice className="w-8 h-8 mb-2 opacity-70" strokeWidth={1.5} />
-        <span className="font-display text-sm font-medium text-[#30221D]/80 max-w-[18ch] line-clamp-2">
+        <img
+          src="/assets/khuwa/logo-khuwa.png"
+          alt=""
+          aria-hidden="true"
+          className="w-14 h-14 object-contain opacity-90 mb-2.5 drop-shadow-sm"
+        />
+        <span className="font-display text-sm font-semibold text-[#30221D] max-w-[20ch] line-clamp-2">
           {fallbackLabel || alt}
+        </span>
+        <span className="mt-1 text-[11px] font-medium text-[#70452F]/80">
+          Photo coming soon
         </span>
       </div>
     );

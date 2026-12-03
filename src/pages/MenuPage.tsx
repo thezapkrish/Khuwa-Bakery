@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { useStorefront } from '../contexts/StorefrontContext';
 import { ProductCard } from '../components/ProductCard';
 import { PageMeta } from '../components/PageMeta';
+import { CustomCakeModal } from '../components/CustomCakeModal';
 
 export function MenuPage() {
   const { categories, products, loading } = useStorefront();
@@ -11,6 +13,7 @@ export function MenuPage() {
   const [egglessOnly, setEgglessOnly] = useState(false);
   const [sugarFreeOnly, setSugarFreeOnly] = useState(false);
   const [maxPrice, setMaxPrice] = useState<string>('');
+  const [customModalOpen, setCustomModalOpen] = useState(false);
 
   const hasEggless = useMemo(() => products.some((p) => p.egglessAvailable), [products]);
   const hasSugarFree = useMemo(() => products.some((p) => p.sugarFreeAvailable), [products]);
@@ -45,18 +48,29 @@ export function MenuPage() {
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
       <PageMeta
         title="Menu – Khuwa Bakery Kathmandu | Signature Khuwa Cakes & Pastries"
-        description="Explore Khuwa Bakery's handcrafted khuwa cakes, pastries, and milk-based sweets in Kathmandu, Nepal."
+        description="Explore Khuwa Bakery's 0.5 lb Mini (NPR 450), 1 lb (NPR 800), 2 lb (NPR 1,600), 3 lb (NPR 2,400), and custom cakes up to 5 lb (NPR 4,000), plus pastries and ball cakes."
       />
 
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold text-[#70452F] tracking-wide">Product Catalogue</p>
-        <h1 className="mt-2 font-display text-4xl sm:text-5xl font-semibold text-[#30221D]">
-          Our Bakery Menu
-        </h1>
-        <p className="mt-3 text-base text-[#30221D]/75 leading-relaxed">
-          Select a creation to explore available weights, customization options, and direct online
-          ordering.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold text-[#70452F] tracking-wide">Product Catalogue</p>
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl font-semibold text-[#30221D]">
+            Our Bakery Menu
+          </h1>
+          <p className="mt-3 text-base text-[#30221D]/75 leading-relaxed">
+            Explore 0.5 lb Mini (NPR 450), 1 lb (NPR 800), 2 lb (NPR 1,600), and 3 lb (NPR 2,400)
+            Khuwa Cakes, pastries, and ball cakes—or customize any cake up to 5 pounds (NPR 4,000).
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setCustomModalOpen(true)}
+          className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#70452F] text-[#FFFDF8] text-sm font-semibold hover:bg-[#30221D] transition-colors whitespace-nowrap shrink-0"
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          Customize Cake (Up to 5 lb)
+        </button>
       </div>
 
       {/* Interactive Filter Controls */}
@@ -187,6 +201,12 @@ export function MenuPage() {
           </div>
         )}
       </div>
+
+      <CustomCakeModal
+        open={customModalOpen}
+        onClose={() => setCustomModalOpen(false)}
+        initialPounds={2}
+      />
     </div>
   );
 }

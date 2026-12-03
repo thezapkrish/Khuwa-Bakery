@@ -29,6 +29,28 @@ export function getProductStartingPrice(product: Product): string {
   return 'Price upon confirmation';
 }
 
+export const CUSTOM_POUND_OPTIONS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const;
+
+export function calculateCustomPoundPrice(pounds: number): number {
+  const clamped = Math.max(0.5, Math.min(5, Math.round(pounds * 2) / 2));
+  if (clamped <= 0.5) return 450;
+  return Math.round(clamped * 800);
+}
+
+export function formatPoundLabel(pounds: number): string {
+  const clamped = Math.max(0.5, Math.min(5, Math.round(pounds * 2) / 2));
+  if (clamped === 0.5) return '0.5 Pound (Mini)';
+  return `${Number.isInteger(clamped) ? clamped : clamped.toFixed(1)} Pound`;
+}
+
+export function parsePoundSize(sizeLabel: string): number | null {
+  const match = String(sizeLabel || '').trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*Pound/i);
+  if (!match) return null;
+  const val = Number(match[1]);
+  if (!Number.isFinite(val) || val < 0.5 || val > 5) return null;
+  return Math.round(val * 2) / 2;
+}
+
 export function formatAvailabilityLabel(availability: string): string {
   switch (availability) {
     case 'available':

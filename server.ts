@@ -82,6 +82,7 @@ app.get('/api/health', (_req, res) => {
 
 // Public storefront bootstrap payload
 app.get('/api/storefront', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     await ensureSeeded();
 
@@ -1386,6 +1387,7 @@ async function startServer() {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {
         res.sendFile(indexFile);

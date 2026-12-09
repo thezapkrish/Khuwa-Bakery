@@ -318,15 +318,49 @@ export function ContactPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Mobile Top Price & Selected Cake Summary */}
+          {activeProduct && (
+            <div className="lg:hidden glass-card p-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#EFE3D0] shrink-0">
+                  <SafeImage
+                    src={activeProduct.imageUrl}
+                    alt={activeProduct.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-display text-base font-semibold text-[#30221D] truncate">
+                    {activeProduct.name}
+                  </p>
+                  <p className="text-xs text-[#70452F] mt-0.5 truncate">
+                    {effectiveSize} · Qty {quantity}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-[11px] text-[#30221D]/60">Total</p>
+                <p className="font-display text-lg font-semibold text-[#70452F] tabular-nums">
+                  {formattedTotal || 'Confirmed by bakery'}
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Left Form */}
           <form
             id="order-form"
             onSubmit={handleSubmit}
-            className="lg:col-span-7 glass-card p-7 sm:p-9 space-y-6"
+            className="lg:col-span-7 glass-card p-6 sm:p-9 space-y-6"
           >
-            <h2 className="font-display text-2xl font-semibold text-[#30221D]">
-              1. Selected Cake &amp; Weight
-            </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-2xl font-semibold text-[#30221D]">
+                1. Selected Cake &amp; Weight
+              </h2>
+              <span className="text-sm font-semibold text-[#70452F] tabular-nums">
+                {formattedTotal || 'Price confirmed by bakery'}
+              </span>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -704,8 +738,14 @@ export function ContactPage() {
               disabled={submitting || !activeProduct || outsideValleyRejected}
               className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-[#70452F] text-[#FFFDF8] text-sm font-semibold hover:bg-[#30221D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
-              {submitting ? 'Preparing WhatsApp Order...' : 'Order Now on WhatsApp'}
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>
+                {submitting
+                  ? 'Preparing WhatsApp Order...'
+                  : formattedTotal
+                    ? `Order Now on WhatsApp (${formattedTotal})`
+                    : 'Order Now on WhatsApp'}
+              </span>
             </button>
           </form>
 

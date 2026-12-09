@@ -209,6 +209,9 @@ export function ProductDetailPage() {
             <h1 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#30221D]">
               {product.name}
             </h1>
+            <p className="mt-2 font-display text-2xl font-semibold text-[#70452F] tabular-nums lg:hidden">
+              {totalPriceFormatted || unitPriceFormatted || 'Price confirmed upon inquiry'}
+            </p>
             <p className="mt-4 text-base text-[#30221D]/80 leading-relaxed">
               {product.description}
             </p>
@@ -371,8 +374,10 @@ export function ProductDetailPage() {
             onClick={handleProceedToOrder}
             className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-[#70452F] text-[#FFFDF8] text-sm font-semibold hover:bg-[#30221D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            Continue to Order
-            <ArrowRight className="w-4 h-4" />
+            <span>
+              Continue to Order{totalPriceFormatted ? ` (${totalPriceFormatted})` : ''}
+            </span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
       </div>

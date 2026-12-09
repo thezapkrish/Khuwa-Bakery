@@ -135,7 +135,7 @@ export function CustomCakeModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-cake-title"
-      className="fixed inset-0 z-50 bg-[#30221D]/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#30221D]/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -206,7 +206,7 @@ export function CustomCakeModal({
           {/* Right Controls */}
           <div className="md:col-span-7 space-y-5">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <label htmlFor="custom-pound-slider" className="text-sm font-semibold text-[#30221D]">
                   Select Weight (0.5 lb to 5 lb)
                 </label>

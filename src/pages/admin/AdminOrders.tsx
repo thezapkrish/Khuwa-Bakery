@@ -127,7 +127,7 @@ export function AdminOrders() {
                     <span>
                       <span className="font-medium">{item.productName}</span> ({item.selectedSize}) ×{' '}
                       <span className="tabular-nums">{item.quantity}</span>
-                      {item.customization ? ` — "${item.customization}"` : ''}
+                      {item.customization ? ` - "${item.customization}"` : ''}
                     </span>
                     <span className="text-xs text-[#30221D]/70 tabular-nums">
                       {formatNprPrice(item.unitPrice) || 'Quote pending'}

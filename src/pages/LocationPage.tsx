@@ -17,7 +17,7 @@ export function LocationPage() {
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
       <PageMeta
-        title="Location & Directions – Khuwa Bakery Kathmandu"
+        title="Location & Directions - Khuwa Bakery Kathmandu"
         description="Find Khuwa Bakery in Kathmandu, Nepal on Google Maps with verified coordinates and directions."
       />
 
@@ -78,7 +78,7 @@ export function LocationPage() {
               <div>
                 <p className="text-xs text-[#30221D]/60">Operating Hours</p>
                 <p className="font-medium text-[#30221D] mt-0.5">
-                  {settings?.openingHours || 'Sunday – Friday, 9:00 AM – 8:00 PM'}
+                  {settings?.openingHours || 'Sunday - Friday, 9:00 AM - 8:00 PM'}
                 </p>
               </div>
             </div>

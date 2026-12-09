@@ -47,8 +47,8 @@ export function MenuPage() {
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
       <PageMeta
-        title="Menu – Khuwa Bakery Kathmandu | Signature Khuwa Cakes & Pastries"
-        description="Explore Khuwa Bakery's 0.5 lb Mini (NPR 450), 1 lb (NPR 800), 2 lb (NPR 1,600), 3 lb (NPR 2,400), and custom cakes up to 5 lb (NPR 4,000), plus pastries and ball cakes."
+        title="Menu - Khuwa Bakery Kathmandu | Signature Khuwa Cakes & Pastries"
+        description="Explore Khuwa Bakery's 0.5 lb Mini (NPR 450), 1 lb (NPR 800), Fresh Fruit Cake 1 lb (NPR 950), 2 lb (NPR 1,600), 3 lb (NPR 2,400), and custom cakes up to 5 lb (NPR 4,000), plus pastries and ball cakes."
       />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
@@ -58,8 +58,9 @@ export function MenuPage() {
             Our Bakery Menu
           </h1>
           <p className="mt-3 text-base text-[#30221D]/75 leading-relaxed">
-            Explore 0.5 lb Mini (NPR 450), 1 lb (NPR 800), 2 lb (NPR 1,600), and 3 lb (NPR 2,400)
-            Khuwa Cakes, pastries, and ball cakes—or customize any cake up to 5 pounds (NPR 4,000).
+            Explore 0.5 lb Mini (NPR 450), 1 lb (NPR 800), Fresh Fruit Cake 1 lb (NPR 950), 2 lb
+            (NPR 1,600), and 3 lb (NPR 2,400) Khuwa Cakes, pastries, and ball cakes, or customize any
+            cake up to 5 pounds (NPR 4,000).
           </p>
         </div>
 

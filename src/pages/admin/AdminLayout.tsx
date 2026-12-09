@@ -109,7 +109,7 @@ export function AdminLayout() {
     return (
       <div className="min-h-screen bg-[#F7F0E6] flex items-center justify-center p-5">
         <PageMeta
-          title="Admin Sign-In – Khuwa Bakery"
+          title="Admin Sign-In - Khuwa Bakery"
           description="Sign in to manage Khuwa Bakery products, orders, gallery, and website settings."
         />
         <div className="glass-card max-w-md w-full p-8 sm:p-10 space-y-6">
@@ -314,7 +314,7 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen bg-[#F7F0E6] text-[#30221D]">
       <PageMeta
-        title="Admin Dashboard – Khuwa Bakery"
+        title="Admin Dashboard - Khuwa Bakery"
         description="Manage Khuwa Bakery catalog, orders, gallery, reviews, and settings."
       />
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">

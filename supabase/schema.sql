@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS business_settings (
   phone TEXT NOT NULL DEFAULT '9767671700',
   email TEXT NOT NULL DEFAULT 'thezapkrish@gmail.com',
   whatsapp TEXT NOT NULL DEFAULT '9779767671700',
-  opening_hours TEXT NOT NULL DEFAULT 'Sunday – Friday, 9:00 AM – 8:00 PM',
+  opening_hours TEXT NOT NULL DEFAULT 'Sunday - Friday, 9:00 AM - 8:00 PM',
   instagram_url TEXT NOT NULL DEFAULT '',
   facebook_url TEXT NOT NULL DEFAULT '',
   google_maps_url TEXT NOT NULL DEFAULT 'https://www.google.com/maps/place/Khuwa+Bakery/@27.7172381,85.2930595,13z/data=!4m10!1m2!2m1!1skhuwa+bakery!3m6!1s0x39eb1900222b792b:0xa313adbbfc408141!8m2!3d27.687795!4d85.3416098',

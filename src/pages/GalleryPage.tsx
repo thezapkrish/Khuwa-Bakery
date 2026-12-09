@@ -26,7 +26,7 @@ export function GalleryPage() {
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
       <PageMeta
-        title="Photo Gallery – Khuwa Bakery Kathmandu"
+        title="Photo Gallery - Khuwa Bakery Kathmandu"
         description="Browse Khuwa Bakery's interior, signature khuwa cakes, pastries, packaging, and behind-the-scenes photography."
       />
 

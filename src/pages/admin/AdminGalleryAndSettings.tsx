@@ -327,7 +327,7 @@ export function AdminSettings() {
             <input
               value={form.openingHours}
               onChange={(e) => setForm({ ...form, openingHours: e.target.value })}
-              placeholder="e.g., 8:00 AM – 8:00 PM Daily"
+              placeholder="e.g., Sunday - Friday, 9:00 AM - 8:00 PM"
               className="w-full rounded-xl border border-[#70452F]/20 bg-[#FFFDF8] px-3.5 py-2.5 text-sm"
             />
           </div>

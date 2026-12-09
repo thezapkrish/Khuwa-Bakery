@@ -26,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
       customization: '',
       unitPrice: firstVariant?.price ?? product.basePrice,
     });
-    navigate('/order');
+    navigate('/contact');
   };
 
   return (

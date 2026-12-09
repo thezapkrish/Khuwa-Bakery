@@ -7,7 +7,7 @@ export function AboutPage() {
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-16">
       <PageMeta
-        title="Our Story – Khuwa Bakery Kathmandu"
+        title="Our Story - Khuwa Bakery Kathmandu"
         description="A Taste of Tradition, Made for Every Celebration. Learn how Khuwa Bakery crafts distinctive Khuwa Cakes made without added sugar in Kathmandu."
       />
 

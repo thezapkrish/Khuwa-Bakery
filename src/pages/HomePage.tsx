@@ -44,11 +44,11 @@ export function HomePage() {
     (p) => !/pastry|ball/i.test(p.slug) && !/pastry|ball/i.test(p.name)
   );
   const displayProducts =
-    cakeVarieties.length >= 4
-      ? cakeVarieties.slice(0, 4)
-      : products.filter((p) => p.featured).slice(0, 4).length > 0
-      ? products.filter((p) => p.featured).slice(0, 4)
-      : products.slice(0, 4);
+    cakeVarieties.length > 0
+      ? cakeVarieties
+      : products.filter((p) => p.featured).length > 0
+      ? products.filter((p) => p.featured)
+      : products;
   const previewGallery = gallery.slice(0, 6);
 
   const lat = Number(settings?.latitude || 27.687795);
@@ -124,8 +124,8 @@ export function HomePage() {
   return (
     <div>
       <PageMeta
-        title="Khuwa Bakery – A Taste of Tradition, Made for Every Celebration"
-        description="Khuwa Bakery brings people together through a distinctive Khuwa Cake made without added sugar—0.5 lb Mini NPR 450, 1 lb NPR 800, 2 lb NPR 1,600, 3 lb NPR 2,400, and custom up to 5 lb (NPR 4,000)."
+        title="Khuwa Bakery - A Taste of Tradition, Made for Every Celebration"
+        description="Khuwa Bakery brings people together through a distinctive Khuwa Cake made without added sugar, including 0.5 lb Mini NPR 450, 1 lb NPR 800, Fresh Fruit Cake NPR 950, 2 lb NPR 1,600, 3 lb NPR 2,400, and custom up to 5 lb (NPR 4,000)."
       />
 
       {/* SECTION 2: HERO */}
@@ -162,7 +162,7 @@ export function HomePage() {
                 </p>
 
                 <p className="mt-3 font-editorial italic text-xl text-[#70452F]">
-                  “Every celebration deserves something memorable—the familiar richness of Khuwa,
+                  “Every celebration deserves something memorable: the familiar richness of Khuwa,
                   worth sharing.”
                 </p>
 
@@ -189,7 +189,7 @@ export function HomePage() {
                 <div>
                   <p className="text-xs text-[#30221D]/60">0.5 lb to 3 lb Varieties</p>
                   <p className="mt-1 font-semibold text-[#30221D] tabular-nums">
-                    NPR 450 – 2,400
+                    NPR 450 - 2,400
                   </p>
                 </div>
                 <div>
@@ -284,15 +284,15 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 3: 4 SIGNATURE CAKE VARIETIES */}
+      {/* SECTION 3: SIGNATURE KHUWA CAKE LIST */}
       <section className="py-16 sm:py-24 max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-semibold text-[#70452F] tracking-wide">
-              0.5 lb Mini · 1 lb · 2 lb · 3 lb Celebration
+              0.5 lb Mini · 1 lb Classic · Fresh Fruit 1 lb · 2 lb · 3 lb Celebration
             </p>
             <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#30221D] text-balance">
-              4 Varieties of Khuwa Cake.
+              Our Khuwa Cakes &amp; Varieties.
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -315,8 +315,8 @@ export function HomePage() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map((idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((idx) => (
               <div key={idx} className="glass-card h-[410px] animate-pulse bg-[#FFFDF8]/50" />
             ))}
           </div>
@@ -325,10 +325,45 @@ export function HomePage() {
             Products are being curated in the Owner Admin Portal.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {displayProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
+            {displayProducts.length % 3 === 2 && (
+              <div className="glass-card p-7 flex flex-col justify-between bg-gradient-to-br from-[#FFFDF8]/90 to-[#EFE3D0]/75">
+                <div className="space-y-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#70452F]/10 text-[#70452F] flex items-center justify-center">
+                    <SlidersHorizontal className="w-5 h-5" />
+                  </div>
+                  <p className="text-xs font-semibold text-[#70452F] tracking-wide">
+                    Custom Weight Option
+                  </p>
+                  <h3 className="font-display text-2xl font-semibold text-[#30221D] leading-snug">
+                    Custom Celebration Cake (Up to 5 Pound)
+                  </h3>
+                  <p className="text-sm text-[#30221D]/75 leading-relaxed">
+                    Choose any weight from 0.5 lb up to 5 pounds in Classic Signature or Fresh Fruit
+                    finish, with instant NPR price calculation up to NPR 4,000.
+                  </p>
+                </div>
+                <div className="pt-6 border-t border-[#70452F]/10 flex items-center justify-between gap-3 mt-6">
+                  <div>
+                    <p className="text-[11px] text-[#30221D]/60">Up to 5 Pound</p>
+                    <p className="text-sm font-semibold text-[#30221D] tabular-nums">
+                      Up to NPR 4,000
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openCustomizer(5)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#70452F] text-[#FFFDF8] text-xs font-semibold hover:bg-[#30221D] transition-colors"
+                  >
+                    Customize
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </section>
@@ -355,7 +390,7 @@ export function HomePage() {
               return (
                 <Link
                   key={item.title}
-                  to={`/order?occasion=${encodeURIComponent(item.title)}`}
+                  to={`/contact?occasion=${encodeURIComponent(item.title)}`}
                   className="group glass-card p-6 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9824C]"
                 >
                   <div>
@@ -385,7 +420,7 @@ export function HomePage() {
         <div className="glass-card p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 space-y-4">
             <p className="text-xs font-semibold text-[#70452F] tracking-wide">
-              Custom Weight Calculator · 0.5 lb – 5 lb
+              Custom Weight Calculator · 0.5 lb to 5 lb
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#30221D] text-balance">
               Crafted Around Your Celebration.
@@ -405,7 +440,7 @@ export function HomePage() {
                 Customize Pound (Up to 5 lb)
               </button>
               <Link
-                to="/order"
+                to="/contact"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-[#70452F]/25 text-[#30221D] text-sm font-semibold hover:bg-[#F7F0E6] transition-colors whitespace-nowrap"
               >
                 Direct Order Form
@@ -632,7 +667,7 @@ export function HomePage() {
                     <div>
                       <dt className="text-xs text-[#30221D]/60">Operating Hours</dt>
                       <dd className="font-medium text-[#30221D]">
-                        {settings?.openingHours || 'Sunday – Friday, 9:00 AM – 8:00 PM'}
+                        {settings?.openingHours || 'Sunday - Friday, 9:00 AM - 8:00 PM'}
                       </dd>
                     </div>
                   </div>
@@ -650,7 +685,7 @@ export function HomePage() {
                   Get Directions
                 </a>
                 <Link
-                  to="/order"
+                  to="/contact"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-[#70452F]/30 text-[#30221D] text-sm font-semibold hover:bg-[#F7F0E6] transition-colors whitespace-nowrap"
                 >
                   Order Online

@@ -192,7 +192,7 @@ export const businessSettings = pgTable('business_settings', {
   phone: text('phone').default('9767671700').notNull(),
   email: text('email').default('thezapkrish@gmail.com').notNull(),
   whatsapp: text('whatsapp').default('9779767671700').notNull(),
-  openingHours: text('opening_hours').default('Sunday – Friday, 9:00 AM – 8:00 PM').notNull(),
+  openingHours: text('opening_hours').default('Sunday - Friday, 9:00 AM - 8:00 PM').notNull(),
   instagramUrl: text('instagram_url').default('').notNull(),
   facebookUrl: text('facebook_url').default('').notNull(),
   googleMapsUrl: text('google_maps_url')

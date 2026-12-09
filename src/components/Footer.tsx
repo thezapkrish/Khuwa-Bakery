@@ -31,7 +31,7 @@ export function Footer() {
             </Link>
             <p className="font-editorial italic text-lg text-[#70452F]">{tagline}</p>
             <p className="text-sm text-[#30221D]/75 leading-relaxed max-w-xs">
-              Distinctive Khuwa Cakes made without added sugar—crafted for modern celebrations and everyday moments in Kathmandu.
+              Distinctive Khuwa Cakes made without added sugar, crafted for modern celebrations and everyday moments in Kathmandu.
             </p>
             <div className="pt-1 flex items-center gap-2 text-xs text-[#70452F] font-medium tabular-nums">
               <Star className="w-3.5 h-3.5 fill-[#B9824C] text-[#B9824C]" />
@@ -52,7 +52,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/order" className="hover:text-[#70452F] transition-colors">
+                <Link to="/contact" className="hover:text-[#70452F] transition-colors">
                   Order Online
                 </Link>
               </li>
@@ -95,7 +95,7 @@ export function Footer() {
                 </a>
               </li>
               <li className="text-xs text-[#30221D]/65">
-                Hours: {settings?.openingHours || 'Sunday – Friday, 9:00 AM – 8:00 PM'}
+                Hours: {settings?.openingHours || 'Sunday - Friday, 9:00 AM - 8:00 PM'}
               </li>
             </ul>
           </div>

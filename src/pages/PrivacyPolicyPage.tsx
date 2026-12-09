@@ -4,7 +4,7 @@ export function PrivacyPolicyPage() {
   return (
     <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
       <PageMeta
-        title="Privacy Policy – Khuwa Bakery Kathmandu"
+        title="Privacy Policy - Khuwa Bakery Kathmandu"
         description="Privacy policy describing how Khuwa Bakery handles customer order inquiries, communications, and map features."
       />
 

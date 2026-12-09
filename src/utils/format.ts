@@ -31,10 +31,17 @@ export function getProductStartingPrice(product: Product): string {
 
 export const CUSTOM_POUND_OPTIONS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const;
 
-export function calculateCustomPoundPrice(pounds: number): number {
+export function isFruitCakeProduct(product?: Pick<Product, 'slug' | 'name'> | null): boolean {
+  if (!product) return false;
+  return /fruit/i.test(product.slug) || /fruit/i.test(product.name);
+}
+
+export function calculateCustomPoundPrice(pounds: number, perPoundRate = 800): number {
   const clamped = Math.max(0.5, Math.min(5, Math.round(pounds * 2) / 2));
-  if (clamped <= 0.5) return 450;
-  return Math.round(clamped * 800);
+  if (clamped <= 0.5) {
+    return perPoundRate === 950 ? 500 : 450;
+  }
+  return Math.round(clamped * perPoundRate);
 }
 
 export function formatPoundLabel(pounds: number): string {
@@ -49,6 +56,57 @@ export function parsePoundSize(sizeLabel: string): number | null {
   const val = Number(match[1]);
   if (!Number.isFinite(val) || val < 0.5 || val > 5) return null;
   return Math.round(val * 2) / 2;
+}
+
+export const ALLOWED_DELIVERY_DISTRICTS = ['Kathmandu', 'Bhaktapur', 'Lalitpur'] as const;
+
+const OUTSIDE_VALLEY_KEYWORDS = [
+  'pokhara',
+  'chitwan',
+  'bharatpur',
+  'biratnagar',
+  'butwal',
+  'dharan',
+  'birgunj',
+  'hetauda',
+  'janakpur',
+  'nepalgunj',
+  'dhangadhi',
+  'itahari',
+  'damak',
+  'jhapa',
+  'morang',
+  'sunsari',
+  'rupandehi',
+  'kaski',
+  'kavre',
+  'banepa',
+  'dhulikhel',
+  'panauti',
+  'nuwakot',
+  'trishuli',
+  'gorkha',
+  'dang',
+  'surkhet',
+  'kailali',
+  'kanchanpur',
+  'palpa',
+  'tanahun',
+  'lamjung',
+  'baglung',
+  'ilam',
+  'outside valley',
+  'outside kathmandu',
+];
+
+export function isOutsideKathmanduValley(
+  district: string,
+  address: string
+): boolean {
+  if (district === 'Outside Valley') return true;
+  const normalized = String(address || '').toLowerCase();
+  if (!normalized.trim()) return false;
+  return OUTSIDE_VALLEY_KEYWORDS.some((kw) => normalized.includes(kw));
 }
 
 export function formatAvailabilityLabel(availability: string): string {
@@ -90,4 +148,3 @@ export function buildWhatsAppOrderUrl(
   const digits = normalizeNepalWhatsAppNumber(phoneOrWhatsApp);
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
-

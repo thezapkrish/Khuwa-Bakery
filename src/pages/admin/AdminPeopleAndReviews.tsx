@@ -168,7 +168,7 @@ export function AdminCustomers() {
                 <tr key={c.id}>
                   <td className="py-3 pr-4 font-medium">{c.name}</td>
                   <td className="py-3 pr-4 tabular-nums">{c.phone}</td>
-                  <td className="py-3 pr-4 text-xs text-[#30221D]/70">{c.email || '—'}</td>
+                  <td className="py-3 pr-4 text-xs text-[#30221D]/70">{c.email || '-'}</td>
                   <td className="py-3 pr-4 tabular-nums">{c.orders.length}</td>
                   <td className="py-3 text-xs tabular-nums">
                     {new Date(c.createdAt).toLocaleDateString()}

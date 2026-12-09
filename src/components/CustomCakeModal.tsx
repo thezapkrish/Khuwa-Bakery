@@ -7,6 +7,7 @@ import {
   calculateCustomPoundPrice,
   formatNprPrice,
   formatPoundLabel,
+  isFruitCakeProduct,
 } from '../utils/format';
 import { SafeImage } from './SafeImage';
 
@@ -32,9 +33,9 @@ export function CustomCakeModal({
 
   const [pounds, setPounds] = useState<number>(initialPounds);
   const [quantity, setQuantity] = useState<number>(1);
-  const [selectedStyle, setSelectedStyle] = useState<'Classic Round' | 'Two-Tier Celebration'>(
-    initialPounds >= 3 ? 'Two-Tier Celebration' : 'Classic Round'
-  );
+  const [selectedStyle, setSelectedStyle] = useState<
+    'Classic Round' | 'Fresh Fruit Topped' | 'Two-Tier Celebration'
+  >(initialPounds >= 3 ? 'Two-Tier Celebration' : 'Classic Round');
   const [inscription, setInscription] = useState<string>('');
   const [dietaryNote, setDietaryNote] = useState<string>('No Added Sugar (Signature)');
 
@@ -43,9 +44,16 @@ export function CustomCakeModal({
       const clamped = Math.max(0.5, Math.min(5, Math.round(initialPounds * 2) / 2));
       setPounds(clamped);
       setQuantity(1);
+      if (initialProductId) {
+        const initProd = cakeProducts.find((p) => p.id === initialProductId);
+        if (isFruitCakeProduct(initProd)) {
+          setSelectedStyle('Fresh Fruit Topped');
+          return;
+        }
+      }
       setSelectedStyle(clamped >= 3 ? 'Two-Tier Celebration' : 'Classic Round');
     }
-  }, [open, initialPounds]);
+  }, [open, initialPounds, initialProductId]);
 
   useEffect(() => {
     if (!open) return;
@@ -58,22 +66,28 @@ export function CustomCakeModal({
 
   if (!open) return null;
 
-  const unitPrice = calculateCustomPoundPrice(pounds);
+  const isFruit = selectedStyle === 'Fresh Fruit Topped';
+  const perPoundRate = isFruit ? 950 : 800;
+  const unitPrice = calculateCustomPoundPrice(pounds, perPoundRate);
   const totalPrice = unitPrice * quantity;
 
-  const previewImage =
-    pounds <= 0.5
-      ? '/assets/khuwa/khuwa-cake-mini.jpg'
-      : pounds <= 1.5
-      ? '/assets/khuwa/khuwa-cake-1lb.jpg'
-      : pounds <= 2.5 && selectedStyle === 'Classic Round'
-      ? '/assets/khuwa/khuwa-cake-2lb.jpg'
-      : '/assets/khuwa/khuwa-cake-3lb.jpg';
+  const previewImage = isFruit
+    ? '/assets/khuwa/khuwa-fruit-cake.jpg'
+    : pounds <= 0.5
+    ? '/assets/khuwa/khuwa-cake-mini.jpg'
+    : pounds <= 1.5
+    ? '/assets/khuwa/khuwa-cake-1lb.jpg'
+    : pounds <= 2.5 && selectedStyle === 'Classic Round'
+    ? '/assets/khuwa/khuwa-cake-2lb.jpg'
+    : '/assets/khuwa/khuwa-cake-3lb.jpg';
 
   const pickBestProduct = () => {
+    if (isFruit) {
+      return cakeProducts.find((p) => /fruit/i.test(p.slug)) || cakeProducts[0];
+    }
     if (initialProductId) {
       const explicit = cakeProducts.find((p) => p.id === initialProductId);
-      if (explicit) return explicit;
+      if (explicit && !isFruitCakeProduct(explicit)) return explicit;
     }
     if (pounds <= 0.5) {
       return cakeProducts.find((p) => /mini/i.test(p.slug)) || cakeProducts[0];
@@ -111,7 +125,7 @@ export function CustomCakeModal({
       unitPrice: unitPrice.toFixed(2),
     });
     onClose();
-    navigate('/order');
+    navigate('/contact');
   };
 
   const presetWeights = [0.5, 1, 2, 3, 4, 5];
@@ -173,7 +187,11 @@ export function CustomCakeModal({
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-medium text-[#30221D]/70">Rate</span>
                 <span className="text-xs font-medium text-[#70452F] tabular-nums">
-                  {pounds === 0.5 ? 'Mini Cake Flat Rate' : 'NPR 800 / pound'}
+                  {pounds === 0.5
+                    ? isFruit
+                      ? 'Fruit Mini Rate (NPR 500)'
+                      : 'Mini Cake Flat Rate'
+                    : `NPR ${perPoundRate} / pound`}
                 </span>
               </div>
               <div className="pt-2 border-t border-[#70452F]/12 flex items-baseline justify-between gap-2">
@@ -190,7 +208,7 @@ export function CustomCakeModal({
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <label htmlFor="custom-pound-slider" className="text-sm font-semibold text-[#30221D]">
-                  Select Weight (0.5 lb – 5 lb)
+                  Select Weight (0.5 lb to 5 lb)
                 </label>
                 <span className="text-sm font-semibold text-[#70452F] tabular-nums">
                   {formatPoundLabel(pounds)} · {formatNprPrice(unitPrice)}
@@ -206,8 +224,10 @@ export function CustomCakeModal({
                       type="button"
                       onClick={() => {
                         setPounds(w);
-                        if (w >= 3) setSelectedStyle('Two-Tier Celebration');
-                        else if (w <= 1) setSelectedStyle('Classic Round');
+                        if (!isFruit) {
+                          if (w >= 3) setSelectedStyle('Two-Tier Celebration');
+                          else if (w <= 1) setSelectedStyle('Classic Round');
+                        }
                       }}
                       className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-colors tabular-nums ${
                         active
@@ -255,7 +275,7 @@ export function CustomCakeModal({
               <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-[#30221D]/65 tabular-nums">
                 {CUSTOM_POUND_OPTIONS.filter((w) => w % 1 === 0 || w === 0.5).map((w) => (
                   <span key={w} className="mr-2">
-                    {w} lb = {formatNprPrice(calculateCustomPoundPrice(w))}
+                    {w} lb = {formatNprPrice(calculateCustomPoundPrice(w, perPoundRate))}
                   </span>
                 ))}
               </div>
@@ -264,21 +284,27 @@ export function CustomCakeModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <p className="text-xs font-semibold text-[#30221D]/75 mb-1.5">Cake Style</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['Classic Round', 'Two-Tier Celebration'] as const).map((style) => (
-                    <button
-                      key={style}
-                      type="button"
-                      onClick={() => setSelectedStyle(style)}
-                      className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                        selectedStyle === style
-                          ? 'bg-[#70452F] text-[#FFFDF8] border-[#70452F]'
-                          : 'bg-[#FFFDF8] text-[#30221D] border-[#70452F]/20 hover:bg-[#F7F0E6]'
-                      }`}
-                    >
-                      {style === 'Classic Round' ? 'Classic Round' : 'Two-Tier'}
-                    </button>
-                  ))}
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['Classic Round', 'Fresh Fruit Topped', 'Two-Tier Celebration'] as const).map(
+                    (style) => (
+                      <button
+                        key={style}
+                        type="button"
+                        onClick={() => setSelectedStyle(style)}
+                        className={`px-2 py-2 rounded-xl text-[11px] font-semibold border transition-colors ${
+                          selectedStyle === style
+                            ? 'bg-[#70452F] text-[#FFFDF8] border-[#70452F]'
+                            : 'bg-[#FFFDF8] text-[#30221D] border-[#70452F]/20 hover:bg-[#F7F0E6]'
+                        }`}
+                      >
+                        {style === 'Classic Round'
+                          ? 'Classic'
+                          : style === 'Fresh Fruit Topped'
+                          ? 'Fruit'
+                          : 'Two-Tier'}
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
 

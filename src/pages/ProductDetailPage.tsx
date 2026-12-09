@@ -8,6 +8,7 @@ import {
   formatAvailabilityLabel,
   formatNprPrice,
   formatPoundLabel,
+  isFruitCakeProduct,
   parsePoundSize,
 } from '../utils/format';
 import { SafeImage } from '../components/SafeImage';
@@ -98,9 +99,10 @@ export function ProductDetailPage() {
   ].filter(Boolean);
 
   const isCakeProduct = !/pastry|ball/i.test(product.slug) && !/pastry|ball/i.test(product.name);
+  const perPoundRate = isFruitCakeProduct(product) ? 950 : 800;
   const activeVariant = product.variants?.find((v) => v.size === selectedSize);
   const rawPrice = useCustomWeight
-    ? calculateCustomPoundPrice(customPounds).toFixed(2)
+    ? calculateCustomPoundPrice(customPounds, perPoundRate).toFixed(2)
     : activeVariant?.price ?? product.basePrice;
   const effectiveSelectedSize = useCustomWeight
     ? formatPoundLabel(customPounds)
@@ -118,13 +120,13 @@ export function ProductDetailPage() {
       customization,
       unitPrice: rawPrice,
     });
-    navigate('/order');
+    navigate('/contact');
   };
 
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-16">
       <PageMeta
-        title={`${product.name} – Khuwa Bakery Kathmandu`}
+        title={`${product.name} - Khuwa Bakery Kathmandu`}
         description={product.description.slice(0, 155)}
       />
 
@@ -275,11 +277,11 @@ export function ProductDetailPage() {
                 <div className="mt-4 rounded-2xl bg-[#F7F0E6]/85 border border-[#DCC6A4]/70 p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-[#70452F]">
-                      Choose Custom Pound (0.5 lb – 5 lb)
+                      Choose Custom Pound (0.5 lb to 5 lb)
                     </span>
                     <span className="font-semibold text-[#30221D] tabular-nums">
                       {formatPoundLabel(customPounds)} ·{' '}
-                      {formatNprPrice(calculateCustomPoundPrice(customPounds))}
+                      {formatNprPrice(calculateCustomPoundPrice(customPounds, perPoundRate))}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">

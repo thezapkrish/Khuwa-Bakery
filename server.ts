@@ -218,6 +218,8 @@ app.post('/api/orders', async (req, res) => {
       customerPhone,
       customerEmail = '',
       fulfillmentMethod = 'Pickup',
+      deliveryDistrict = '',
+      deliveryAddress = '',
       preferredDate,
       notes = '',
       items,
@@ -240,8 +242,81 @@ app.post('/api/orders', async (req, res) => {
     const cleanPhone = customerPhone.trim().slice(0, 40);
     const cleanEmail = String(customerEmail || '').trim().slice(0, 160);
     const cleanMethod = fulfillmentMethod === 'Delivery' ? 'Delivery' : 'Pickup';
+    const cleanDistrict = String(deliveryDistrict || '').trim().slice(0, 80);
+    const cleanAddress = String(deliveryAddress || '').trim().slice(0, 240);
     const cleanDate = preferredDate.trim().slice(0, 40);
-    const cleanNotes = String(notes || '').trim().slice(0, 600);
+    const cleanUserNotes = String(notes || '').trim().slice(0, 400);
+
+    const allowedDistricts = ['Kathmandu', 'Bhaktapur', 'Lalitpur'];
+    const outsideKeywords = [
+      'pokhara',
+      'chitwan',
+      'bharatpur',
+      'biratnagar',
+      'butwal',
+      'dharan',
+      'birgunj',
+      'hetauda',
+      'janakpur',
+      'nepalgunj',
+      'dhangadhi',
+      'itahari',
+      'damak',
+      'jhapa',
+      'morang',
+      'sunsari',
+      'rupandehi',
+      'kaski',
+      'kavre',
+      'banepa',
+      'dhulikhel',
+      'panauti',
+      'nuwakot',
+      'trishuli',
+      'gorkha',
+      'dang',
+      'surkhet',
+      'kailali',
+      'kanchanpur',
+      'palpa',
+      'tanahun',
+      'lamjung',
+      'baglung',
+      'ilam',
+      'outside valley',
+      'outside kathmandu',
+    ];
+
+    if (cleanMethod === 'Delivery') {
+      const normalizedAddress = cleanAddress.toLowerCase();
+      if (
+        cleanDistrict === 'Outside Valley' ||
+        outsideKeywords.some((kw) => normalizedAddress.includes(kw))
+      ) {
+        return res.status(400).json({
+          error:
+            "Sorry, we can't take this order. Delivery is available only within Kathmandu, Bhaktapur, and Lalitpur.",
+        });
+      }
+      if (!allowedDistricts.includes(cleanDistrict)) {
+        return res.status(400).json({
+          error: 'Please select a delivery city within Kathmandu, Bhaktapur, or Lalitpur.',
+        });
+      }
+      if (cleanAddress.length < 4) {
+        return res.status(400).json({
+          error: 'Please enter your delivery street/tole address in Kathmandu Valley.',
+        });
+      }
+    }
+
+    const cleanNotes = [
+      cleanMethod === 'Delivery' ? `Delivery Area: ${cleanDistrict}, ${cleanAddress}` : 'Pickup: Prayag Marg, Kathmandu',
+      cleanUserNotes,
+    ]
+      .filter(Boolean)
+      .join(' | ')
+      .slice(0, 600);
 
     // Upsert customer record by phone
     const existingCustomer = await db
@@ -313,11 +388,14 @@ app.post('/api/orders', async (req, res) => {
             unitPrice = matchedVariant.price;
           } else {
             const isCake = !/pastry|ball/i.test(prodRows[0].slug) && !/pastry|ball/i.test(prodRows[0].name);
+            const isFruit = /fruit/i.test(prodRows[0].slug) || /fruit/i.test(prodRows[0].name);
+            const perPoundRate = isFruit ? 950 : 800;
             const poundMatch = selectedSize.match(/^([0-9]+(?:\.[0-9]+)?)\s*Pound/i);
             if (isCake && poundMatch) {
               const pounds = Math.round(Number(poundMatch[1]) * 2) / 2;
               if (Number.isFinite(pounds) && pounds >= 0.5 && pounds <= 5) {
-                unitPrice = (pounds <= 0.5 ? 450 : Math.round(pounds * 800)).toFixed(2);
+                const miniPrice = isFruit ? 500 : 450;
+                unitPrice = (pounds <= 0.5 ? miniPrice : Math.round(pounds * perPoundRate)).toFixed(2);
               }
             }
           }
@@ -382,7 +460,7 @@ app.post('/api/orders', async (req, res) => {
       .map(
         (i) =>
           `${i.productName} (${i.selectedSize}) x${i.quantity}${
-            i.customization ? ` — ${i.customization}` : ''
+            i.customization ? ` - ${i.customization}` : ''
           }`
       )
       .join('\n');
@@ -409,11 +487,14 @@ app.post('/api/orders', async (req, res) => {
       `Estimated Total: ${estimatedTotalLine}`,
       ``,
       `Fulfillment: ${cleanMethod}`,
+      cleanMethod === 'Delivery'
+        ? `Delivery Address: ${cleanAddress}, ${cleanDistrict} (Kathmandu Valley)`
+        : `Pickup Location: Khuwa Bakery, Prayag Marg, Kathmandu`,
       `Preferred Date: ${cleanDate}`,
       `Customer Name: ${cleanName}`,
       `Phone: ${cleanPhone}`,
       cleanEmail ? `Email: ${cleanEmail}` : null,
-      cleanNotes ? `Notes: ${cleanNotes}` : null,
+      cleanUserNotes ? `Notes: ${cleanUserNotes}` : null,
     ]
       .filter((line) => line !== null)
       .join('\n');
